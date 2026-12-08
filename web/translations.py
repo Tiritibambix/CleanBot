@@ -26,6 +26,19 @@ TRANSLATIONS = {
             "<code>123456789012345678 # Annonces générales</code>"
         ),
         'label_max_messages': 'Nombre maximum de messages à supprimer',
+        'label_max_age': 'Supprimer uniquement les messages plus vieux que',
+        'unit_hours': 'heures',
+        'unit_days': 'jours',
+        'help_max_age': (
+            "Laissez <code>0</code> pour supprimer sans condition d'âge (comportement "
+            "classique). Sinon, seuls les messages plus anciens que cette durée sont "
+            "supprimés : les messages récents sont conservés. Le nombre maximum "
+            "ci-dessus reste un plafond de sécurité par passage.<br>"
+            "<strong>Limite Discord :</strong> la suppression rapide (en masse) ne "
+            "fonctionne que pour les messages de moins de 14 jours. Les messages plus "
+            "anciens sont supprimés un par un, ce qui est plus lent (surtout au premier "
+            "passage sur un canal déjà rempli)."
+        ),
 
         'label_schedule_type': 'Type de planification',
         'option_schedule_interval': 'Intervalle régulier',
@@ -100,6 +113,18 @@ TRANSLATIONS = {
             "<code>123456789012345678 # General announcements</code>"
         ),
         'label_max_messages': 'Maximum number of messages to delete',
+        'label_max_age': 'Only delete messages older than',
+        'unit_hours': 'hours',
+        'unit_days': 'days',
+        'help_max_age': (
+            "Leave <code>0</code> to delete regardless of age (classic behaviour). "
+            "Otherwise, only messages older than this duration are deleted: recent "
+            "messages are kept. The maximum number above still acts as a safety cap "
+            "per run.<br>"
+            "<strong>Discord limitation:</strong> fast (bulk) deletion only works for "
+            "messages younger than 14 days. Older messages are deleted one by one, "
+            "which is slower (especially on the first run over an already-full channel)."
+        ),
 
         'label_schedule_type': 'Schedule type',
         'option_schedule_interval': 'Regular interval',

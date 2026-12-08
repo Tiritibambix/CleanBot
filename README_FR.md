@@ -69,6 +69,7 @@ Utilisation :
 
 - 🌐 Interface web pour une configuration facile
 - 🔄 Purge automatique des messages
+- 🕒 Nettoyage par âge : conservez les messages récents, ne supprimez que ceux plus vieux qu'une durée donnée (heures ou jours)
 - ⏰ Planning configurable (quotidien, hebdomadaire, mensuel)
 - 🔒 Stockage sécurisé de la configuration
 - 🐳 Support Docker
@@ -80,7 +81,10 @@ Via l'interface web, vous pouvez configurer :
 - Token du Bot Discord
 - IDs des canaux à purger
 - Nombre maximum de messages à supprimer par exécution
+- **Âge minimum** des messages à supprimer (en heures ou en jours) — seuls les messages plus vieux que cette durée sont supprimés, les plus récents sont conservés. Laissez `0` pour supprimer sans condition d'âge.
 - Fréquence de purge (quotidienne, hebdomadaire, mensuelle)
+
+> **Nettoyage par âge — la limite des 14 jours de Discord.** Lorsqu'un seuil d'âge est défini, CleanBot ne supprime que les messages plus vieux que cette durée. À noter : Discord n'autorise la suppression *en masse* (rapide) que pour les messages de moins de 14 jours ; les messages plus anciens sont supprimés un par un, ce qui est plus lent et soumis au rate-limit. Pour un canal nettoyé régulièrement (par ex. un canal de logs purgé quotidiennement), les messages dépassent rarement 14 jours : cela ne concerne donc en pratique que le premier passage sur un canal déjà rempli.
 
 ### Installation Manuelle (Alternative)
 

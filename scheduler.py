@@ -55,7 +55,9 @@ async def execute_purge():
             await purge_channels(
                 config['token'],
                 config['channel_ids'],
-                config.get('max_messages', 999)
+                config.get('max_messages', 999),
+                config.get('max_age_value', 0),
+                config.get('max_age_unit', 'hours')
             )
     except Exception as e:
         logger.error(f"Erreur lors de l'exécution de la purge : {e}")

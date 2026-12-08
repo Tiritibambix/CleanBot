@@ -90,6 +90,8 @@ def load_config():
             'channel_ids': [],
             'channels_raw': '',
             'max_messages': 100,
+            'max_age_value': 0,
+            'max_age_unit': 'hours',
             'schedule_type': 'interval',
             'interval': 'daily',
             'interval_time': '00:00',
@@ -108,6 +110,9 @@ def load_config():
         # on reconstitue l'affichage à partir des IDs seuls
         if 'channels_raw' not in config:
             config['channels_raw'] = '\n'.join(str(c) for c in config.get('channel_ids', []))
+        # Anciennes configs : pas de filtre d'âge -> 0 = désactivé (purge par nombre seul)
+        config.setdefault('max_age_value', 0)
+        config.setdefault('max_age_unit', 'hours')
         return config
 
 def save_config(config):
@@ -206,11 +211,24 @@ def save_config_route():
         channels_raw = request.form.get('channels', '')
         channel_ids, invalid_lines = parse_channel_lines(channels_raw)
 
+        # Filtre d'âge : 0 (ou vide) = désactivé -> purge par nombre uniquement
+        try:
+            max_age_value = int(request.form.get('max_age_value', 0) or 0)
+        except ValueError:
+            max_age_value = 0
+        if max_age_value < 0:
+            max_age_value = 0
+        max_age_unit = request.form.get('max_age_unit', 'hours')
+        if max_age_unit not in ('hours', 'days'):
+            max_age_unit = 'hours'
+
         config = {
             'token': request.form.get('token', '').strip(),
             'channel_ids': channel_ids,
             'channels_raw': channels_raw,
-            'max_messages': int(request.form.get('max_messages', 100))
+            'max_messages': int(request.form.get('max_messages', 100)),
+            'max_age_value': max_age_value,
+            'max_age_unit': max_age_unit
         }
         
         # Validation de base

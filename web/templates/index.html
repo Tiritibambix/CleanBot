@@ -46,7 +46,20 @@
                                 <label for="max_messages" class="form-label">{{ t('label_max_messages') }}</label>
                                 <input type="number" class="form-control" id="max_messages" name="max_messages" value="{{ config.max_messages }}" min="1" max="1000" required>
                             </div>
-                            
+
+                            <div class="mb-3">
+                                <label for="max_age_value" class="form-label">{{ t('label_max_age') }}</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="max_age_value" name="max_age_value"
+                                           value="{{ config.get('max_age_value', 0) }}" min="0" step="1">
+                                    <select class="form-select" id="max_age_unit" name="max_age_unit">
+                                        <option value="hours" {% if config.get('max_age_unit', 'hours') == 'hours' %}selected{% endif %}>{{ t('unit_hours') }}</option>
+                                        <option value="days" {% if config.get('max_age_unit', 'hours') == 'days' %}selected{% endif %}>{{ t('unit_days') }}</option>
+                                    </select>
+                                </div>
+                                <div class="form-text">{{ t('help_max_age')|safe }}</div>
+                            </div>
+
                             <div class="mb-3">
                                 <label for="schedule_type" class="form-label">{{ t('label_schedule_type') }}</label>
                                 <select class="form-select" id="schedule_type" name="schedule_type" onchange="toggleScheduleOptions()">

@@ -70,6 +70,7 @@ Usage:
 
 - 🌐 Web interface for easy configuration
 - 🔄 Automatic message purging
+- 🕒 Age-based cleanup: keep recent messages, delete only those older than a set duration (hours or days)
 - ⏰ Configurable schedule (daily, weekly, monthly)
 - 🔒 Secure configuration storage
 - 🐳 Docker support
@@ -81,7 +82,10 @@ Through the web interface, you can configure:
 - Discord Bot Token
 - Channel IDs to purge
 - Maximum messages to delete per run
+- **Minimum age** of messages to delete (in hours or days) — only messages older than this are removed, so the most recent ones are kept. Leave it at `0` to delete regardless of age.
 - Purge schedule (daily, weekly, monthly)
+
+> **Age-based cleanup — Discord's 14-day limit.** When an age threshold is set, CleanBot deletes only messages older than that duration. Note that Discord only allows *bulk* (fast) deletion of messages younger than 14 days; messages older than 14 days are deleted one at a time, which is slower and rate-limited. For a channel cleaned regularly (e.g. a log channel purged daily), messages rarely exceed 14 days, so this only matters on the first run over an already-full channel.
 
 ### Manual Setup (Alternative)
 

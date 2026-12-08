@@ -1,209 +1,219 @@
 <!DOCTYPE html>
-<html lang="{{ current_lang }}">
+<html lang="{{ current_lang }}" data-bs-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
     <title>{{ t('page_title') }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <div class="container mt-5">
-        <div class="row justify-content-center">
-            <div class="col-md-8">
-                <div class="card">
-                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-                        <h2 class="text-center mb-0">{{ t('card_title') }}</h2>
-                        <div class="lang-switcher btn-group btn-group-sm" role="group" aria-label="Language">
-                            {% for lang in supported_langs %}
-                                <a href="{{ url_for('set_lang', lang_code=lang) }}"
-                                   class="btn btn-light {% if lang == current_lang %}active{% endif %}">{{ lang|upper }}</a>
+    <div class="app">
+        <div class="console">
+            <!-- Header rail -->
+            <header class="rail">
+                <span class="mark" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="eyes" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0" stop-color="#4A90E2"/>
+                                <stop offset="1" stop-color="#7E57C2"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M12 3.4V5.2" stroke="#39455A" stroke-width="1.4" stroke-linecap="round"/>
+                        <circle cx="12" cy="2.6" r="1.1" fill="url(#eyes)"/>
+                        <rect x="4" y="5.5" width="16" height="13" rx="4.3" fill="#1B2230" stroke="#39455A" stroke-width="1.3"/>
+                        <circle cx="9" cy="12" r="1.75" fill="url(#eyes)"/>
+                        <circle cx="15" cy="12" r="1.75" fill="url(#eyes)"/>
+                        <path d="M9 18.6v1.6M15 18.6v1.6" stroke="#39455A" stroke-width="1.4" stroke-linecap="round"/>
+                    </svg>
+                </span>
+                <span class="wordmark">
+                    <span class="name">{{ t('card_title') }}</span>
+                </span>
+                <nav class="lang-switcher" aria-label="Language">
+                    {% for lang in supported_langs %}
+                        <a href="{{ url_for('set_lang', lang_code=lang) }}"
+                           class="{% if lang == current_lang %}active{% endif %}">{{ lang|upper }}</a>
+                    {% endfor %}
+                </nav>
+            </header>
+
+            <div class="console-body">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="flash-stack">
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }}">{{ message }}</div>
                             {% endfor %}
                         </div>
-                    </div>
-                    <div class="card-body">
-                        {% with messages = get_flashed_messages(with_categories=true) %}
-                            {% if messages %}
-                                {% for category, message in messages %}
-                                    <div class="alert alert-{{ category }}">{{ message }}</div>
-                                {% endfor %}
-                            {% endif %}
-                        {% endwith %}
-                        
-                        <form method="POST" action="{{ url_for('save_config_route') }}">
-                            <div class="mb-3">
-                                <label for="token" class="form-label">{{ t('label_token') }}</label>
-                                <input type="password" class="form-control" id="token" name="token" value="{{ config.token }}" required>
-                            </div>
-                            
-                            <div class="mb-3">
-                                <label for="channels" class="form-label">{{ t('label_channels') }}</label>
-                                <textarea class="form-control" id="channels" name="channels" rows="3" spellcheck="false">{{ config.get('channels_raw', config.get('channel_ids', [])|join('\n')) }}</textarea>
-                                <div class="form-text">{{ t('help_channels')|safe }}</div>
-                            </div>
-                            
-                            <div class="mb-3">
-                                <label for="max_messages" class="form-label">{{ t('label_max_messages') }}</label>
-                                <input type="number" class="form-control" id="max_messages" name="max_messages" value="{{ config.max_messages }}" min="1" max="1000" required>
-                            </div>
+                    {% endif %}
+                {% endwith %}
 
-                            <div class="mb-3">
-                                <label for="max_age_value" class="form-label">{{ t('label_max_age') }}</label>
-                                <div class="input-group">
-                                    <input type="number" class="form-control" id="max_age_value" name="max_age_value"
-                                           value="{{ config.get('max_age_value', 0) }}" min="0" step="1">
-                                    <select class="form-select" id="max_age_unit" name="max_age_unit">
-                                        <option value="hours" {% if config.get('max_age_unit', 'hours') == 'hours' %}selected{% endif %}>{{ t('unit_hours') }}</option>
-                                        <option value="days" {% if config.get('max_age_unit', 'hours') == 'days' %}selected{% endif %}>{{ t('unit_days') }}</option>
+                <form method="POST" action="{{ url_for('save_config_route') }}">
+                    <!-- Section: Connection -->
+                    <section class="section">
+                        <h2 class="section-head">{{ t('section_connection') }}</h2>
+                        <p class="section-note">{{ t('section_connection_note') }}</p>
+
+                        <div class="field">
+                            <label for="token">{{ t('label_token') }}</label>
+                            <input type="password" class="form-control" id="token" name="token" value="{{ config.token }}" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="channels">{{ t('label_channels') }}</label>
+                            <textarea class="form-control" id="channels" name="channels" rows="3" spellcheck="false">{{ config.get('channels_raw', config.get('channel_ids', [])|join('\n')) }}</textarea>
+                            <div class="help">{{ t('help_channels')|safe }}</div>
+                        </div>
+                    </section>
+
+                    <!-- Section: What gets deleted -->
+                    <section class="section">
+                        <h2 class="section-head">{{ t('section_cleanup') }}</h2>
+                        <p class="section-note">{{ t('section_cleanup_note') }}</p>
+
+                        <div class="field">
+                            <label for="max_messages">{{ t('label_max_messages') }}</label>
+                            <input type="number" class="form-control" id="max_messages" name="max_messages" value="{{ config.max_messages }}" min="1" max="1000" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="max_age_value">{{ t('label_max_age') }}</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="max_age_value" name="max_age_value"
+                                       value="{{ config.get('max_age_value', 0) }}" min="0" step="1">
+                                <select class="form-select" id="max_age_unit" name="max_age_unit">
+                                    <option value="hours" {% if config.get('max_age_unit', 'hours') == 'hours' %}selected{% endif %}>{{ t('unit_hours') }}</option>
+                                    <option value="days" {% if config.get('max_age_unit', 'hours') == 'days' %}selected{% endif %}>{{ t('unit_days') }}</option>
+                                </select>
+                            </div>
+                            <div class="help">{{ t('help_max_age')|safe }}</div>
+                        </div>
+                    </section>
+
+                    <!-- Section: Schedule -->
+                    <section class="section">
+                        <h2 class="section-head">{{ t('section_schedule') }}</h2>
+                        <p class="section-note">{{ t('section_schedule_note') }}</p>
+
+                        <div class="segmented" role="radiogroup" aria-label="{{ t('label_schedule_type') }}">
+                            <input type="radio" class="btn-check" name="schedule_type" id="st_interval" value="interval"
+                                   {% if config.schedule_type == 'interval' or not config.schedule_type %}checked{% endif %} onchange="toggleScheduleOptions()">
+                            <label class="seg" for="st_interval">{{ t('option_schedule_interval') }}</label>
+
+                            <input type="radio" class="btn-check" name="schedule_type" id="st_specific" value="specific"
+                                   {% if config.schedule_type == 'specific' %}checked{% endif %} onchange="toggleScheduleOptions()">
+                            <label class="seg" for="st_specific">{{ t('option_schedule_specific') }}</label>
+
+                            <input type="radio" class="btn-check" name="schedule_type" id="st_custom" value="custom"
+                                   {% if config.schedule_type == 'custom' %}checked{% endif %} onchange="toggleScheduleOptions()">
+                            <label class="seg" for="st_custom">{{ t('option_schedule_custom') }}</label>
+                        </div>
+
+                        <!-- Interval options -->
+                        <div id="interval_options" class="schedule-options">
+                            <label for="interval" class="sub-label">{{ t('label_interval') }}</label>
+                            <select class="form-select" id="interval" name="interval">
+                                <option value="hourly" {% if config.interval == 'hourly' %}selected{% endif %}>{{ t('option_interval_hourly') }}</option>
+                                <option value="daily" {% if config.interval == 'daily' %}selected{% endif %}>{{ t('option_interval_daily') }}</option>
+                                <option value="weekly" {% if config.interval == 'weekly' %}selected{% endif %}>{{ t('option_interval_weekly') }}</option>
+                                <option value="biweekly" {% if config.interval == 'biweekly' %}selected{% endif %}>{{ t('option_interval_biweekly') }}</option>
+                                <option value="monthly" {% if config.interval == 'monthly' %}selected{% endif %}>{{ t('option_interval_monthly') }}</option>
+                            </select>
+                            <div class="mt-3">
+                                <label for="interval_time" class="sub-label">{{ t('label_exec_time') }}</label>
+                                <div class="time-picker">
+                                    <select class="form-select" id="interval_time_hour" name="interval_time_hour">
+                                        {% for h in range(24) %}
+                                            <option value="{{ '%02d' % h }}" {% if h == (config.interval_time or '00:00').split(':')[0]|int %}selected{% endif %}>{{ '%02d' % h }}</option>
+                                        {% endfor %}
                                     </select>
-                                </div>
-                                <div class="form-text">{{ t('help_max_age')|safe }}</div>
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="schedule_type" class="form-label">{{ t('label_schedule_type') }}</label>
-                                <select class="form-select" id="schedule_type" name="schedule_type" onchange="toggleScheduleOptions()">
-                                    <option value="interval" {% if config.schedule_type == 'interval' %}selected{% endif %}>{{ t('option_schedule_interval') }}</option>
-                                    <option value="specific" {% if config.schedule_type == 'specific' %}selected{% endif %}>{{ t('option_schedule_specific') }}</option>
-                                    <option value="custom" {% if config.schedule_type == 'custom' %}selected{% endif %}>{{ t('option_schedule_custom') }}</option>
-                                </select>
-                            </div>
-
-                            <!-- Options d'intervalle -->
-                            <div id="interval_options" class="schedule-options mb-3">
-                                <label for="interval" class="form-label">{{ t('label_interval') }}</label>
-                                <select class="form-select" id="interval" name="interval">
-                                    <option value="hourly" {% if config.interval == 'hourly' %}selected{% endif %}>{{ t('option_interval_hourly') }}</option>
-                                    <option value="daily" {% if config.interval == 'daily' %}selected{% endif %}>{{ t('option_interval_daily') }}</option>
-                                    <option value="weekly" {% if config.interval == 'weekly' %}selected{% endif %}>{{ t('option_interval_weekly') }}</option>
-                                    <option value="biweekly" {% if config.interval == 'biweekly' %}selected{% endif %}>{{ t('option_interval_biweekly') }}</option>
-                                    <option value="monthly" {% if config.interval == 'monthly' %}selected{% endif %}>{{ t('option_interval_monthly') }}</option>
-                                </select>
-                                <div class="mt-2">
-                                    <label for="interval_time" class="form-label">{{ t('label_exec_time') }}</label>
-                                    <div class="time-picker">
-                                        <select class="form-select" id="interval_time_hour" name="interval_time_hour">
-                                            {% for h in range(24) %}
-                                                <option value="{{ '%02d' % h }}" {% if h == (config.interval_time or '00:00').split(':')[0]|int %}selected{% endif %}>{{ '%02d' % h }}</option>
-                                            {% endfor %}
-                                        </select>
-                                        <span>:</span>
-                                        <select class="form-select" id="interval_time_minute" name="interval_time_minute">
-                                            {% for m in [0, 15, 30, 45] %}
-                                                <option value="{{ '%02d' % m }}" {% if m == (config.interval_time or '00:00').split(':')[1]|int %}selected{% endif %}>{{ '%02d' % m }}</option>
-                                            {% endfor %}
-                                        </select>
-                                        <input type="hidden" id="interval_time" name="interval_time" value="{{ config.interval_time or '00:00' }}">
-                                    </div>
+                                    <span>:</span>
+                                    <select class="form-select" id="interval_time_minute" name="interval_time_minute">
+                                        {% for m in [0, 15, 30, 45] %}
+                                            <option value="{{ '%02d' % m }}" {% if m == (config.interval_time or '00:00').split(':')[1]|int %}selected{% endif %}>{{ '%02d' % m }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <input type="hidden" id="interval_time" name="interval_time" value="{{ config.interval_time or '00:00' }}">
                                 </div>
                             </div>
+                        </div>
 
-                            <!-- Options jours spécifiques -->
-                            <div id="specific_options" class="schedule-options mb-3" style="display: none;">
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <label class="form-label">{{ t('label_weekdays') }}</label>
-                                        <div class="form-check">
-                                            <input type="checkbox" class="form-check-input" id="monday" name="weekdays[]" value="monday" 
-                                                   {% if 'monday' in config.weekdays %}checked{% endif %}>
-                                            <label class="form-check-label" for="monday">{{ t('day_monday') }}</label>
-                                        </div>
-                                        <div class="form-check">
-                                            <input type="checkbox" class="form-check-input" id="tuesday" name="weekdays[]" value="tuesday"
-                                                   {% if 'tuesday' in config.weekdays %}checked{% endif %}>
-                                            <label class="form-check-label" for="tuesday">{{ t('day_tuesday') }}</label>
-                                        </div>
-                                        <div class="form-check">
-                                            <input type="checkbox" class="form-check-input" id="wednesday" name="weekdays[]" value="wednesday"
-                                                   {% if 'wednesday' in config.weekdays %}checked{% endif %}>
-                                            <label class="form-check-label" for="wednesday">{{ t('day_wednesday') }}</label>
-                                        </div>
-                                        <div class="form-check">
-                                            <input type="checkbox" class="form-check-input" id="thursday" name="weekdays[]" value="thursday"
-                                                   {% if 'thursday' in config.weekdays %}checked{% endif %}>
-                                            <label class="form-check-label" for="thursday">{{ t('day_thursday') }}</label>
-                                        </div>
-                                        <div class="form-check">
-                                            <input type="checkbox" class="form-check-input" id="friday" name="weekdays[]" value="friday"
-                                                   {% if 'friday' in config.weekdays %}checked{% endif %}>
-                                            <label class="form-check-label" for="friday">{{ t('day_friday') }}</label>
-                                        </div>
-                                        <div class="form-check">
-                                            <input type="checkbox" class="form-check-input" id="saturday" name="weekdays[]" value="saturday"
-                                                   {% if 'saturday' in config.weekdays %}checked{% endif %}>
-                                            <label class="form-check-label" for="saturday">{{ t('day_saturday') }}</label>
-                                        </div>
-                                        <div class="form-check">
-                                            <input type="checkbox" class="form-check-input" id="sunday" name="weekdays[]" value="sunday"
-                                                   {% if 'sunday' in config.weekdays %}checked{% endif %}>
-                                            <label class="form-check-label" for="sunday">{{ t('day_sunday') }}</label>
-                                        </div>
+                        <!-- Specific days options -->
+                        <div id="specific_options" class="schedule-options" style="display: none;">
+                            <label class="sub-label">{{ t('label_weekdays') }}</label>
+                            <div class="weekday-grid">
+                                {% for day in ['monday','tuesday','wednesday','thursday','friday','saturday','sunday'] %}
+                                    <div class="form-check">
+                                        <input type="checkbox" class="form-check-input" id="{{ day }}" name="weekdays[]" value="{{ day }}"
+                                               {% if day in config.get('weekdays', []) %}checked{% endif %}>
+                                        <label class="form-check-label" for="{{ day }}">{{ t('day_' ~ day) }}</label>
                                     </div>
-                                    <div class="col-md-6">
-                                        <label for="specific_time" class="form-label">{{ t('label_exec_time') }}</label>
-                                        <div class="time-picker">
-                                            <select class="form-select" id="specific_time_hour" name="specific_time_hour">
-                                                {% for h in range(24) %}
-                                                    <option value="{{ '%02d' % h }}" {% if h == (config.specific_time or '00:00').split(':')[0]|int %}selected{% endif %}>{{ '%02d' % h }}</option>
-                                                {% endfor %}
-                                            </select>
-                                            <span>:</span>
-                                            <select class="form-select" id="specific_time_minute" name="specific_time_minute">
-                                                {% for m in [0, 15, 30, 45] %}
-                                                    <option value="{{ '%02d' % m }}" {% if m == (config.specific_time or '00:00').split(':')[1]|int %}selected{% endif %}>{{ '%02d' % m }}</option>
-                                                {% endfor %}
-                                            </select>
-                                            <input type="hidden" id="specific_time" name="specific_time" value="{{ config.specific_time or '00:00' }}">
-                                        </div>
-                                    </div>
+                                {% endfor %}
+                            </div>
+                            <div class="mt-3">
+                                <label for="specific_time" class="sub-label">{{ t('label_exec_time') }}</label>
+                                <div class="time-picker">
+                                    <select class="form-select" id="specific_time_hour" name="specific_time_hour">
+                                        {% for h in range(24) %}
+                                            <option value="{{ '%02d' % h }}" {% if h == (config.specific_time or '00:00').split(':')[0]|int %}selected{% endif %}>{{ '%02d' % h }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <span>:</span>
+                                    <select class="form-select" id="specific_time_minute" name="specific_time_minute">
+                                        {% for m in [0, 15, 30, 45] %}
+                                            <option value="{{ '%02d' % m }}" {% if m == (config.specific_time or '00:00').split(':')[1]|int %}selected{% endif %}>{{ '%02d' % m }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <input type="hidden" id="specific_time" name="specific_time" value="{{ config.specific_time or '00:00' }}">
                                 </div>
                             </div>
+                        </div>
 
-                            <!-- Options personnalisées -->
-                            <div id="custom_options" class="schedule-options mb-3" style="display: none;">
-                                <label for="cron_expression" class="form-label">{{ t('label_cron') }}</label>
-                                <input type="text" class="form-control" id="cron_expression" name="cron_expression"
-                                       placeholder="*/30 * * * *" value="{{ config.cron_expression }}"
-                                       pattern="^(\*|([0-9]|1[0-9]|2[0-9]|3[0-9]|4[0-9]|5[0-9])|(\*\/([0-9]|1[0-9]|2[0-9]|3[0-9]|4[0-9]|5[0-9]))) (\*|([0-9]|1[0-9]|2[0-3])|(\*\/([0-9]|1[0-9]|2[0-3]))) (\*|([1-9]|1[0-9]|2[0-9]|3[0-1])|(\*\/([1-9]|1[0-9]|2[0-9]|3[0-1]))) (\*|([1-9]|1[0-2])|(\*\/([1-9]|1[0-2]))) (\*|([0-6])|(\*\/([0-6])))$">
-                                <small class="form-text text-muted">{{ t('help_cron') }}</small>
-                            </div>
+                        <!-- Custom cron options -->
+                        <div id="custom_options" class="schedule-options" style="display: none;">
+                            <label for="cron_expression" class="sub-label">{{ t('label_cron') }}</label>
+                            <input type="text" class="form-control" id="cron_expression" name="cron_expression"
+                                   placeholder="*/30 * * * *" value="{{ config.cron_expression }}"
+                                   pattern="^(\*|([0-9]|1[0-9]|2[0-9]|3[0-9]|4[0-9]|5[0-9])|(\*\/([0-9]|1[0-9]|2[0-9]|3[0-9]|4[0-9]|5[0-9]))) (\*|([0-9]|1[0-9]|2[0-3])|(\*\/([0-9]|1[0-9]|2[0-3]))) (\*|([1-9]|1[0-9]|2[0-9]|3[0-1])|(\*\/([1-9]|1[0-9]|2[0-9]|3[0-1]))) (\*|([1-9]|1[0-2])|(\*\/([1-9]|1[0-2]))) (\*|([0-6])|(\*\/([0-6])))$">
+                            <div class="help">{{ t('help_cron') }}</div>
+                        </div>
+                    </section>
+                </form>
+            </div>
 
-                            <div class="text-center">
-                                <button type="submit" class="btn btn-primary me-2">{{ t('btn_save') }}</button>
-                                <a href="{{ url_for('purge_now') }}" class="btn btn-danger" 
-                                   onclick="return confirm('{{ t('confirm_purge')|replace("'", "\\'") }}')">
-                                    {{ t('btn_purge_now') }}
-                                </a>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+            <!-- Action bar -->
+            <div class="actions">
+                <a href="{{ url_for('purge_now') }}" class="btn btn-ghost"
+                   onclick="return confirm('{{ t('confirm_purge')|replace("'", "\\'") }}')">
+                    {{ t('btn_purge_now') }}
+                </a>
+                <button type="button" class="btn btn-primary" id="save_btn">{{ t('btn_save') }}</button>
             </div>
         </div>
+
+        <p class="footnote">CleanBot · <a href="https://github.com/tiritibambix/cleanbot" target="_blank" rel="noopener">github.com/tiritibambix/cleanbot</a></p>
     </div>
-    
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ url_for('static', filename='script.js') }}"></script>
     <script>
-        function toggleScheduleOptions() {
-            const scheduleType = document.getElementById('schedule_type').value;
-            const intervalOptions = document.getElementById('interval_options');
-            const specificOptions = document.getElementById('specific_options');
-            const customOptions = document.getElementById('custom_options');
+        // The submit button lives in the action bar, outside <form>; wire it up.
+        document.getElementById('save_btn').addEventListener('click', function () {
+            document.querySelector('form').requestSubmit();
+        });
 
-            if (scheduleType === 'interval') {
-                intervalOptions.style.display = 'block';
-                specificOptions.style.display = 'none';
-                customOptions.style.display = 'none';
-            } else if (scheduleType === 'specific') {
-                intervalOptions.style.display = 'none';
-                specificOptions.style.display = 'block';
-                customOptions.style.display = 'none';
-            } else if (scheduleType === 'custom') {
-                intervalOptions.style.display = 'none';
-                specificOptions.style.display = 'none';
-                customOptions.style.display = 'block';
-            }
+        function toggleScheduleOptions() {
+            const checked = document.querySelector('input[name="schedule_type"]:checked');
+            const scheduleType = checked ? checked.value : 'interval';
+            document.getElementById('interval_options').style.display = scheduleType === 'interval' ? 'block' : 'none';
+            document.getElementById('specific_options').style.display = scheduleType === 'specific' ? 'block' : 'none';
+            document.getElementById('custom_options').style.display   = scheduleType === 'custom'   ? 'block' : 'none';
         }
     </script>
 </body>

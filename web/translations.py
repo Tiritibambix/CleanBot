@@ -14,7 +14,15 @@ TRANSLATIONS = {
     'fr': {
         # Page
         'page_title': 'Configuration CleanBot',
-        'card_title': 'Configuration CleanBot',
+        'card_title': 'CleanBot',
+
+        # Sections
+        'section_connection': 'Connexion',
+        'section_connection_note': 'Le bot et les salons sur lesquels il intervient.',
+        'section_cleanup': 'Ce qui est supprimé',
+        'section_cleanup_note': 'Choisissez la quantité et, au besoin, l’âge des messages à retirer.',
+        'section_schedule': 'Planning',
+        'section_schedule_note': 'Quand le nettoyage se déclenche automatiquement.',
 
         # Formulaire principal
         'label_token': 'Token Discord',
@@ -101,7 +109,15 @@ TRANSLATIONS = {
     'en': {
         # Page
         'page_title': 'CleanBot Configuration',
-        'card_title': 'CleanBot Configuration',
+        'card_title': 'CleanBot',
+
+        # Sections
+        'section_connection': 'Connection',
+        'section_connection_note': 'The bot and the channels it works on.',
+        'section_cleanup': 'What gets deleted',
+        'section_cleanup_note': 'Choose how much, and optionally how old, messages must be to go.',
+        'section_schedule': 'Schedule',
+        'section_schedule_note': 'When the cleanup runs automatically.',
 
         # Main form
         'label_token': 'Discord Token',

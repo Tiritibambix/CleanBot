@@ -1,60 +1,423 @@
+/* ============================================================================
+   CleanBot — "cleanup console"
+   Sober dark instrument panel. The blue/violet brand gradient is the only
+   accent, used with restraint (header rule, primary action, active schedule
+   mode, focus). Space Grotesk for UI, JetBrains Mono for real machine data.
+   ========================================================================== */
+
+:root {
+    --bg:          #0D1017;
+    --surface:     #141924;
+    --surface-2:   #1B2230;
+    --surface-3:   #212A3A;
+    --border:      #28303F;
+    --border-2:    #39455A;
+
+    --text:        #E7EBF3;
+    --muted:       #8A93A6;
+    --faint:       #5C6679;
+
+    --accent:      #5B9DF0;   /* solid, from the gradient's blue end */
+    --accent-soft: rgba(91, 157, 240, 0.16);
+    --grad:        linear-gradient(135deg, #4A90E2, #7E57C2);  /* kept as-is */
+
+    --danger:      #E5565B;
+    --danger-soft: rgba(229, 86, 91, 0.14);
+    --success:     #3DD68C;
+    --success-soft:rgba(61, 214, 140, 0.14);
+    --warning:     #E8B339;
+    --warning-soft:rgba(232, 179, 57, 0.14);
+
+    --radius:      10px;
+    --radius-sm:   7px;
+    --ring:        0 0 0 3px var(--accent-soft);
+
+    --sans: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+/* Let Bootstrap's dark components read our palette too */
+[data-bs-theme="dark"] {
+    --bs-body-bg: var(--bg);
+    --bs-body-color: var(--text);
+    --bs-border-color: var(--border);
+    --bs-primary: var(--accent);
+    --bs-primary-rgb: 91, 157, 240;
+}
+
+* { box-sizing: border-box; }
+
 body {
-    background-color: #f8f9fa;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    min-height: 100vh;
 }
 
-.card {
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+/* subtle radial so the flat dark isn't dead; stays sober */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+        radial-gradient(900px 500px at 15% -10%, rgba(74, 144, 226, 0.08), transparent 70%),
+        radial-gradient(900px 500px at 100% 0%, rgba(126, 87, 194, 0.07), transparent 65%);
+    pointer-events: none;
+    z-index: 0;
 }
 
-.card-header {
-    background: linear-gradient(45deg, #4a90e2, #7e57c2);
+/* ----- Shell ------------------------------------------------------------- */
+.app {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: clamp(1.25rem, 4vw, 3rem) 1.25rem 3.5rem;
 }
 
-.form-control:focus {
-    border-color: #4a90e2;
-    box-shadow: 0 0 0 0.2rem rgba(74, 144, 226, 0.25);
+.console {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.03) inset,
+        0 24px 60px -30px rgba(0, 0, 0, 0.8);
 }
 
-.btn-primary {
-    background: linear-gradient(45deg, #4a90e2, #7e57c2);
-    border: none;
-    padding: 10px 30px;
-    transition: transform 0.2s;
-}
-
-.btn-primary:hover {
-    transform: translateY(-2px);
-    background: linear-gradient(45deg, #357abd, #6a48a8);
-}
-
-textarea {
-    resize: vertical;
-    min-height: 100px;
-}
-
-.alert {
-    border-radius: 4px;
-    margin-bottom: 20px;
-}
-
-/* Sélecteur de langue FR/EN dans l'en-tête */
-.lang-switcher a {
-    font-weight: 600;
-    opacity: 0.85;
-}
-
-.lang-switcher a.active {
-    opacity: 1;
-}
-
-/* Style pour le sélecteur d'heure personnalisé */
-.time-picker {
+/* ----- Header rail -------------------------------------------------------- */
+.rail {
     display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 1.1rem 1.4rem;
+    background: linear-gradient(180deg, rgba(255,255,255,0.025), transparent);
+    border-bottom: 1px solid var(--border);
+    position: relative;
+}
+/* the one place the full gradient lives as a thin, present-but-quiet accent */
+.rail::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: -1px;
+    height: 2px;
+    background: var(--grad);
+    opacity: 0.9;
+}
+
+.mark {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    background: var(--surface-2);
+    border: 1px solid var(--border-2);
+    border-radius: 11px;
+}
+.mark svg { display: block; }
+
+.wordmark { display: flex; align-items: center; margin-right: auto; }
+.wordmark .name {
+    font-weight: 600;
+    font-size: 1.18rem;
+    letter-spacing: -0.015em;
+    color: var(--text);
+}
+
+/* ----- Language switcher -------------------------------------------------- */
+.lang-switcher {
+    display: inline-flex;
+    border: 1px solid var(--border-2);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--surface-2);
+}
+.lang-switcher a {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    padding: 0.28rem 0.6rem;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.15s, background 0.15s;
+}
+.lang-switcher a + a { border-left: 1px solid var(--border); }
+.lang-switcher a:hover { color: var(--text); }
+.lang-switcher a.active { color: var(--text); background: var(--accent-soft); }
+
+/* ----- Body / sections ---------------------------------------------------- */
+.console-body { padding: 0.4rem 1.4rem 1.4rem; }
+
+.section { padding: 1.5rem 0; border-top: 1px solid var(--border); }
+.section:first-of-type { border-top: 0; }
+
+.section-head {
+    font-size: 0.98rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    margin: 0 0 0.25rem;
+}
+.section-note {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin: 0 0 1.15rem;
+}
+
+/* ----- Fields ------------------------------------------------------------- */
+.field { margin-bottom: 1.1rem; }
+.field:last-child { margin-bottom: 0; }
+
+.field > label,
+.field-label {
+    display: block;
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 0.4rem;
+}
+
+.help {
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--muted);
+    margin-top: 0.45rem;
+}
+.help code {
+    font-family: var(--mono);
+    font-size: 0.9em;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 0.05em 0.35em;
+    border-radius: 4px;
+}
+.help strong { color: var(--text); font-weight: 600; }
+
+/* Inputs / selects / textarea */
+.form-control,
+.form-select {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: var(--radius-sm);
+    padding: 0.6rem 0.75rem;
+    font-size: 0.95rem;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.form-control::placeholder { color: var(--faint); }
+.form-control:hover,
+.form-select:hover { border-color: var(--border-2); }
+.form-control:focus,
+.form-select:focus {
+    background: var(--surface-2);
+    border-color: var(--accent);
+    box-shadow: var(--ring);
+    color: var(--text);
+    outline: none;
+}
+
+/* real machine data is set in mono */
+input#token,
+textarea#channels,
+input#max_messages,
+input#max_age_value,
+.time-picker select,
+#cron_expression {
+    font-family: var(--mono);
+    letter-spacing: -0.01em;
+}
+
+textarea#channels {
+    resize: vertical;
+    min-height: 92px;
+    line-height: 1.6;
+}
+
+.form-select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%238A93A6' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.7rem center;
+    padding-right: 2.1rem;
+}
+
+/* input-group: number + unit (age) */
+.input-group .form-control { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.input-group .form-select {
+    border-top-left-radius: 0; border-bottom-left-radius: 0;
+    border-left: 0;
+    max-width: 8.5rem;
+}
+
+/* ----- Segmented control (schedule mode) ---------------------------------- */
+.segmented {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    padding: 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+.segmented .btn-check { position: absolute; opacity: 0; pointer-events: none; }
+.segmented .seg {
+    text-align: center;
+    padding: 0.5rem 0.4rem;
+    border-radius: 5px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 0.15s, background 0.15s;
+    user-select: none;
+}
+.segmented .seg:hover { color: var(--text); }
+.segmented .btn-check:checked + .seg {
+    color: #fff;
+    background: var(--grad);
+    box-shadow: 0 2px 10px -4px rgba(74, 144, 226, 0.6);
+}
+.segmented .btn-check:focus-visible + .seg { box-shadow: var(--ring); }
+
+.schedule-options { margin-top: 1.15rem; }
+.sub-label {
+    display: block;
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 0.4rem;
+}
+
+/* ----- Time picker -------------------------------------------------------- */
+.time-picker { display: flex; align-items: center; gap: 0.5rem; }
+.time-picker select { width: auto; min-width: 4.3rem; }
+.time-picker span { color: var(--muted); font-family: var(--mono); }
+
+/* ----- Weekday checkboxes -------------------------------------------------- */
+.weekday-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem 1.2rem;
+}
+.form-check { display: flex; align-items: center; gap: 0.55rem; padding: 0.15rem 0; margin: 0; }
+.form-check-input {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 1.05rem;
+    height: 1.05rem;
+    margin: 0;
+    flex: 0 0 auto;
+    background: var(--surface-3);
+    border: 1px solid var(--border-2);
+    border-radius: 5px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+}
+.form-check-input:hover { border-color: var(--accent); }
+.form-check-input:checked {
+    background: var(--grad);
+    border-color: transparent;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-4.9'/%3E%3C/svg%3E"),
+        var(--grad);
+    background-repeat: no-repeat;
+    background-position: center;
+}
+.form-check-input:focus-visible { box-shadow: var(--ring); outline: none; }
+.form-check-label { font-size: 0.88rem; color: var(--text); cursor: pointer; }
+
+/* ----- Action bar --------------------------------------------------------- */
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding: 1.15rem 1.4rem;
+    border-top: 1px solid var(--border);
+    background: linear-gradient(0deg, rgba(0,0,0,0.18), transparent);
+}
+
+.btn {
+    font-family: var(--sans);
+    font-weight: 500;
+    font-size: 0.92rem;
+    padding: 0.6rem 1.3rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s, background 0.15s, border-color 0.15s;
+    text-decoration: none;
+    display: inline-flex;
     align-items: center;
     gap: 0.5rem;
 }
+.btn:focus-visible { outline: none; box-shadow: var(--ring); }
 
-.time-picker select {
-    width: auto;
-    display: inline-block;
+.btn-primary {
+    background: var(--grad);
+    color: #fff;
+    box-shadow: 0 6px 18px -8px rgba(74, 144, 226, 0.7);
+}
+.btn-primary:hover {
+    transform: translateY(-1px);
+    color: #fff;
+    box-shadow: 0 10px 24px -8px rgba(102, 90, 200, 0.8);
+}
+
+.btn-ghost {
+    background: transparent;
+    color: var(--danger);
+    border-color: var(--danger);
+}
+.btn-ghost:hover {
+    background: var(--danger-soft);
+    color: var(--danger);
+    transform: translateY(-1px);
+}
+
+/* ----- Flash alerts ------------------------------------------------------- */
+.flash-stack { margin: 1rem 0 0; display: flex; flex-direction: column; gap: 0.6rem; }
+.alert {
+    border: 1px solid var(--border-2);
+    border-left-width: 3px;
+    border-radius: var(--radius-sm);
+    padding: 0.7rem 0.9rem;
+    font-size: 0.86rem;
+    color: var(--text);
+    background: var(--surface-2);
+    margin: 0;
+}
+.alert-success { border-left-color: var(--success); background: var(--success-soft); }
+.alert-danger  { border-left-color: var(--danger);  background: var(--danger-soft); }
+.alert-warning { border-left-color: var(--warning); background: var(--warning-soft); }
+
+/* ----- Footer line -------------------------------------------------------- */
+.footnote {
+    text-align: center;
+    margin-top: 1.1rem;
+    font-size: 0.74rem;
+    color: var(--faint);
+    font-family: var(--mono);
+    letter-spacing: 0.01em;
+}
+.footnote a { color: var(--muted); text-decoration: none; }
+.footnote a:hover { color: var(--accent); }
+
+/* ----- Responsive --------------------------------------------------------- */
+@media (max-width: 480px) {
+    .rail { flex-wrap: wrap; }
+    .segmented { grid-template-columns: 1fr; }
+    .weekday-grid { grid-template-columns: 1fr; }
+    .actions { flex-direction: column-reverse; }
+    .actions .btn { width: 100%; justify-content: center; }
+}
+
+/* ----- Reduced motion ----------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+    .btn:hover { transform: none; }
 }

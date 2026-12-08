@@ -305,7 +305,15 @@ textarea#channels {
     gap: 0.35rem 1.5rem;
     max-width: 360px;
 }
-.form-check { display: flex; align-items: center; gap: 0.55rem; padding: 0.15rem 0; margin: 0; }
+.form-check { display: flex; align-items: center; gap: 0.55rem; padding: 0.15rem 0; margin: 0; min-height: 0; }
+/* Bootstrap's ".form-check .form-check-input { float:left; margin-left:-1.5em }"
+   is more specific than ".form-check-input" and pulls the box 1.5em left, onto
+   the panel border. Match its specificity to cancel it. */
+.form-check .form-check-input {
+    float: none;
+    margin: 0;
+    border-radius: 5px;
+}
 .form-check-input {
     appearance: none;
     -webkit-appearance: none;
@@ -329,6 +337,7 @@ textarea#channels {
     background-repeat: no-repeat;
     background-position: center;
 }
+.form-check-input:focus { border-color: var(--accent); box-shadow: none; }
 .form-check-input:focus-visible { box-shadow: var(--ring); outline: none; }
 .form-check-label { font-size: 0.88rem; color: var(--text); cursor: pointer; }
 
